@@ -21,3 +21,50 @@ SatLink-T is a modular simulation of a classical satellite communication channel
 ## Project Status
 
 **Current Version:** v0.1
+                 SatLink-T v0.1
+
+        File
+         │
+         ▼
+   Packetizer
+         │
+         ▼
+ Packet Stream
+         │
+         ▼
+  Ideal Channel
+         │
+         ▼
+ Packet Stream
+         │
+         ▼
+  Reassembler
+         │
+         ▼
+ Recovered File
+         │
+         ▼
+ SHA-256 Verification                 SatLink-T v0.1
+
+        File
+         │
+         ▼
+   Packetizer
+         │
+         ▼
+ Packet Stream
+         │
+         ▼
+  Ideal Channel
+         │
+         ▼
+ Packet Stream
+         │
+         ▼
+  Reassembler
+         │
+         ▼
+ Recovered File
+         │
+         ▼
+ SHA-256 Verification

@@ -1,13 +1,16 @@
-from transmitter.packetizer import packetize
+from transmitter.transmitter import transmit
+from receiver.receiver import validate_packets
 from receiver.reassembler import reassemble
-from config.config import PACKET_SIZE
+from channel.channel import transmit_through_channel
 
 import hashlib
+import os
 
 
 def sha256(file_path: str):
-    """Returns SHA-256 hash of a file."""
-
+    """
+    Returns the SHA-256 hash of a file.
+    """
     hasher = hashlib.sha256()
 
     with open(file_path, "rb") as file:
@@ -22,39 +25,43 @@ def main():
     input_file = "images/Red_Circle(small).svg.webp"
     output_file = "output/reconstructed.webp"
 
-    packets = packetize(input_file, PACKET_SIZE)
-
     print("=" * 50)
-    print("SatLink-T Packetization Report")
+    print("SatLink-T Transmission Report")
     print("=" * 50)
 
-    print(f"Packets Created : {len(packets)}")
-    print(f"Packet Size     : {PACKET_SIZE} bytes\n")
+    # ---------------- TRANSMITTER ----------------
 
-    print("First Five Packets\n")
+    packets = transmit(input_file)
 
-    for packet in packets[:5]:
-        print(
-            f"Packet {packet.packet_id:03d} | "
-            f"Payload : {len(packet.payload):4d} bytes"
-        )
+    # ---------------- CHANNEL ----------------
 
-    print("\nLast Packet\n")
+    received_packets = transmit_through_channel(packets)
 
-    print(
-        f"Packet {packets[-1].packet_id:03d} | "
-        f"Payload : {len(packets[-1].payload):4d} bytes"
-    )
+    # ---------------- RECEIVER ----------------
 
-    # Reassemble
-    reassemble(packets, output_file)
+    if validate_packets(received_packets):
+        reassemble(received_packets, output_file)
+    else:
+        print("\nReassembly aborted.")
+        return
 
-    print("\nReassembly Complete.")
+    # ---------------- REPORT ----------------
+
+    print("\nTransmission Statistics")
+    print("-----------------------")
+    print(f"Packets Sent     : {len(packets)}")
+    print(f"Packets Received : {len(received_packets)}")
+    print(f"Packets Lost     : {len(packets) - len(received_packets)}")
+
+    print(f"\nOutput saved to:")
+    print(os.path.abspath(output_file))
+
+    # ---------------- INTEGRITY CHECK ----------------
+
+    print("\nSHA-256 Verification")
 
     original_hash = sha256(input_file)
     reconstructed_hash = sha256(output_file)
-
-    print("\nSHA-256 Verification")
 
     print(f"Original      : {original_hash}")
     print(f"Reconstructed : {reconstructed_hash}")
@@ -62,7 +69,7 @@ def main():
     if original_hash == reconstructed_hash:
         print("\nSUCCESS : Files are identical.")
     else:
-        print("\nERROR : File mismatch detected.")
+        print("\nWARNING : File corruption detected.")
 
 
 if __name__ == "__main__":
