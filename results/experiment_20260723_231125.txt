@@ -1,0 +1,19 @@
+
+==================================================
+SatLink-T Transmission Report
+==================================================
+
+Date & Time        : 2026-07-23 23:11:25
+
+Transmission Time  : 0.0014 seconds
+
+Packets Sent       : 19
+Packets Received   : 19
+Packets Lost       : 0
+Packet Loss (%)    : 0.00%
+
+CRC Failures       : 3
+
+Integrity          : FAIL
+
+==================================================

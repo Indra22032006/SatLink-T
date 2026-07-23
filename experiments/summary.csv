@@ -1,0 +1,11 @@
+Experiment,Packet Loss Rate,Bit Error Rate,Burst Error Rate,Burst Length,Packets Sent,Packets Received,Packets Lost,CRC Failures,Status,Transmission Time (s)
+Ideal Channel,0.0,0.0,0.0,8,19,19,0,0,PASS,0.001413
+Low Bit Errors,0.0,0.0005,0.0,8,19,19,0,6,FAIL,0.00152
+Medium Bit Errors,0.0,0.001,0.0,8,19,19,0,7,FAIL,0.001518
+High Bit Errors,0.0,0.005,0.0,8,19,19,0,18,FAIL,0.002388
+Burst Errors,0.0,0.0,0.2,8,19,19,0,4,FAIL,0.001465
+Ideal Channel,0.0,0.0,0.0,8,19,19,0,0,PASS,0.001297
+Low Bit Errors,0.0,0.0005,0.0,8,19,19,0,9,FAIL,0.00196
+Medium Bit Errors,0.0,0.001,0.0,8,19,19,0,14,FAIL,0.002171
+High Bit Errors,0.0,0.005,0.0,8,19,19,0,19,FAIL,0.002142
+Burst Errors,0.0,0.0,0.2,8,19,19,0,2,FAIL,0.001314
