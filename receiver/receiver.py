@@ -4,10 +4,21 @@ from transmitter.packet import Packet
 
 
 def validate_packets(packets: list[Packet]):
+    """
+    Validates packet reception and CRC integrity.
+
+    Returns:
+        tuple:
+        (
+            transmission_valid,
+            packets_received,
+            crc_failures
+        )
+    """
 
     if not packets:
         print("No packets received.")
-        return False
+        return False, 0, 0
 
     expected = packets[0].total_packets
     received = len(packets)
@@ -16,9 +27,11 @@ def validate_packets(packets: list[Packet]):
     print(f"Expected Packets : {expected}")
     print(f"Received Packets : {received}")
 
+    # ---------------- Packet Validation ----------------
+
     if expected != received:
 
-        ids = {p.packet_id for p in packets}
+        ids = {packet.packet_id for packet in packets}
 
         missing = [
             i
@@ -29,7 +42,9 @@ def validate_packets(packets: list[Packet]):
         print("\nTransmission Incomplete")
         print(f"Missing Packets : {missing}")
 
-        return False
+        return False, received, 0
+
+    # ---------------- CRC Validation ----------------
 
     crc_failures = 0
 
@@ -49,8 +64,8 @@ def validate_packets(packets: list[Packet]):
 
         print(f"\nCRC Failures : {crc_failures}")
 
-        return False
+        return False, received, crc_failures
 
     print("All packets passed CRC.")
 
-    return True
+    return True, received, 0

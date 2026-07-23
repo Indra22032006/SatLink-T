@@ -1,10 +1,22 @@
-# Packet Configuration
+# ---------------- Packet Configuration ----------------
+
 PACKET_SIZE = 1024
 
-# Channel Configuration
-PACKET_LOSS_RATE = 0.0
-BIT_ERROR_RATE = 0.001
+# ---------------- Channel Profile ----------------
 
-# Future (we'll use these later)
-BURST_ERROR_RATE = 0.0
+CHANNEL_PROFILE = "CLEAR"
+
+# Available:
+# CLEAR
+# NOISY
+# STORM
+
+# ---------------- Default Values ----------------
+
+PACKET_LOSS_RATE = 0.0
+
+BIT_ERROR_RATE = 0.0
+
+BURST_ERROR_RATE = 0.2
+
 BURST_LENGTH = 8

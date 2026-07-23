@@ -2,15 +2,18 @@ from transmitter.transmitter import transmit
 from receiver.receiver import validate_packets
 from receiver.reassembler import reassemble
 from channel.channel import transmit_through_channel
+from metrics.report import generate_report
 
 import hashlib
 import os
+import time
 
 
 def sha256(file_path: str):
     """
     Returns the SHA-256 hash of a file.
     """
+
     hasher = hashlib.sha256()
 
     with open(file_path, "rb") as file:
@@ -29,6 +32,10 @@ def main():
     print("SatLink-T Transmission Report")
     print("=" * 50)
 
+    # ---------------- TIMER ----------------
+
+    start_time = time.perf_counter()
+
     # ---------------- TRANSMITTER ----------------
 
     packets = transmit(input_file)
@@ -39,37 +46,47 @@ def main():
 
     # ---------------- RECEIVER ----------------
 
-    if validate_packets(received_packets):
+    valid, packets_received, crc_failures = validate_packets(
+        received_packets
+    )
+
+    transmission_time = time.perf_counter() - start_time
+
+    # ---------------- REASSEMBLY ----------------
+
+    if valid:
+
         reassemble(received_packets, output_file)
+
+        original_hash = sha256(input_file)
+        reconstructed_hash = sha256(output_file)
+
+        integrity = (original_hash == reconstructed_hash)
+
+        print("\nSHA-256 Verification")
+        print(f"Original      : {original_hash}")
+        print(f"Reconstructed : {reconstructed_hash}")
+
+        if integrity:
+            print("\nSUCCESS : Files are identical.")
+        else:
+            print("\nWARNING : File corruption detected.")
+
     else:
+
+        integrity = False
+
         print("\nReassembly aborted.")
-        return
 
-    # ---------------- REPORT ----------------
+    # ---------------- METRICS REPORT ----------------
 
-    print("\nTransmission Statistics")
-    print("-----------------------")
-    print(f"Packets Sent     : {len(packets)}")
-    print(f"Packets Received : {len(received_packets)}")
-    print(f"Packets Lost     : {len(packets) - len(received_packets)}")
-
-    print(f"\nOutput saved to:")
-    print(os.path.abspath(output_file))
-
-    # ---------------- INTEGRITY CHECK ----------------
-
-    print("\nSHA-256 Verification")
-
-    original_hash = sha256(input_file)
-    reconstructed_hash = sha256(output_file)
-
-    print(f"Original      : {original_hash}")
-    print(f"Reconstructed : {reconstructed_hash}")
-
-    if original_hash == reconstructed_hash:
-        print("\nSUCCESS : Files are identical.")
-    else:
-        print("\nWARNING : File corruption detected.")
+    generate_report(
+        packets_sent=len(packets),
+        packets_received=packets_received,
+        crc_failures=crc_failures,
+        transmission_time=transmission_time,
+        integrity=integrity
+    )
 
 
 if __name__ == "__main__":
