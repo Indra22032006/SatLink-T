@@ -11,6 +11,8 @@ from config.config import (
     BURST_LENGTH
 )
 
+from config.channel_profiles import CHANNEL_PROFILES
+
 import hashlib
 import time
 
@@ -33,6 +35,7 @@ def sha256(file_path: str):
 def run_simulation(
     input_file="images/Red_Circle(small).svg.webp",
     output_file="output/reconstructed.webp",
+    profile=None,
     packet_loss_rate=None,
     bit_error_rate=None,
     burst_error_rate=None,
@@ -41,11 +44,37 @@ def run_simulation(
     """
     Runs one complete communication simulation.
 
-    Optional parameters override the
-    default configuration values.
+    A channel profile may be supplied.
+
+    If no profile is supplied,
+    configuration values are used.
+
+    Individual parameters may still be
+    overridden manually.
     """
 
-    # ---------------- DEFAULT CONFIG ----------------
+    # --------------------------------------------------
+    # LOAD CHANNEL PROFILE
+    # --------------------------------------------------
+
+    if profile is not None:
+
+        if profile not in CHANNEL_PROFILES:
+
+            raise ValueError(
+                f"Unknown Channel Profile: {profile}"
+            )
+
+        settings = CHANNEL_PROFILES[profile]
+
+        packet_loss_rate = settings["packet_loss_rate"]
+        bit_error_rate = settings["bit_error_rate"]
+        burst_error_rate = settings["burst_error_rate"]
+        burst_length = settings["burst_length"]
+
+    # --------------------------------------------------
+    # FALL BACK TO CONFIG VALUES
+    # --------------------------------------------------
 
     if packet_loss_rate is None:
         packet_loss_rate = PACKET_LOSS_RATE
@@ -59,19 +88,31 @@ def run_simulation(
     if burst_length is None:
         burst_length = BURST_LENGTH
 
+    # --------------------------------------------------
+
     print("=" * 50)
     print("SatLink-T Transmission Report")
     print("=" * 50)
 
-    # ---------------- TIMER ----------------
+    if profile is not None:
+        print(f"Channel Profile : {profile}")
+        print("=" * 50)
+
+    # --------------------------------------------------
+    # TIMER
+    # --------------------------------------------------
 
     start_time = time.perf_counter()
 
-    # ---------------- TRANSMITTER ----------------
+    # --------------------------------------------------
+    # TRANSMITTER
+    # --------------------------------------------------
 
     packets = transmit(input_file)
 
-    # ---------------- CHANNEL ----------------
+    # --------------------------------------------------
+    # CHANNEL
+    # --------------------------------------------------
 
     received_packets = transmit_through_channel(
         packets,
@@ -81,7 +122,9 @@ def run_simulation(
         burst_length
     )
 
-    # ---------------- RECEIVER ----------------
+    # --------------------------------------------------
+    # RECEIVER
+    # --------------------------------------------------
 
     valid, packets_received, crc_failures = validate_packets(
         received_packets
@@ -93,7 +136,9 @@ def run_simulation(
 
     integrity = False
 
-    # ---------------- REASSEMBLY ----------------
+    # --------------------------------------------------
+    # REASSEMBLY
+    # --------------------------------------------------
 
     if valid:
 
@@ -123,7 +168,9 @@ def run_simulation(
 
         print("\nReassembly aborted.")
 
-    # ---------------- REPORT ----------------
+    # --------------------------------------------------
+    # REPORT
+    # --------------------------------------------------
 
     generate_report(
         packets_sent=len(packets),
@@ -133,9 +180,13 @@ def run_simulation(
         integrity=integrity
     )
 
-    # ---------------- RETURN RESULTS ----------------
+    # --------------------------------------------------
+    # RETURN RESULTS
+    # --------------------------------------------------
 
     return {
+
+        "profile": profile,
 
         "packets_sent": len(packets),
 

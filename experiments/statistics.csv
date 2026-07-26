@@ -1,0 +1,6 @@
+Profile,Trials,Average CRC,Minimum CRC,Maximum CRC,CRC Std Dev,Average Time (s),Average Packets Lost,Success Rate (%)
+CLEAR,20,0,0,0,0.0,0.001233,0,100.0
+NOISY,20,7.95,4,12,2.35,0.001463,0,0.0
+BURST,20,3.95,2,6,1.19,0.001313,0,0.0
+STORM,20,7,0,19,8.83,0.002229,1.05,0.0
+SPACE_WEATHER,20,9.15,0,15,5.65,0.001654,0.3,0.0

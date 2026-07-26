@@ -3,7 +3,7 @@ import os
 import sys
 
 # --------------------------------------------------
-# Add project root to Python's module search path
+# Add Project Root
 # --------------------------------------------------
 
 PROJECT_ROOT = os.path.dirname(
@@ -18,54 +18,27 @@ if PROJECT_ROOT not in sys.path:
 # --------------------------------------------------
 
 from simulation import run_simulation
+from experiments.analyzer import calculate_statistics
 
 CSV_FILE = os.path.join(
     PROJECT_ROOT,
     "experiments",
-    "summary.csv"
+    "statistics.csv"
 )
+
+TRIALS = 20
 
 EXPERIMENTS = [
 
-    {
-        "name": "Ideal Channel",
-        "packet_loss_rate": 0.0,
-        "bit_error_rate": 0.0,
-        "burst_error_rate": 0.0,
-        "burst_length": 8
-    },
+    "CLEAR",
 
-    {
-        "name": "Low Bit Errors",
-        "packet_loss_rate": 0.0,
-        "bit_error_rate": 0.0005,
-        "burst_error_rate": 0.0,
-        "burst_length": 8
-    },
+    "NOISY",
 
-    {
-        "name": "Medium Bit Errors",
-        "packet_loss_rate": 0.0,
-        "bit_error_rate": 0.001,
-        "burst_error_rate": 0.0,
-        "burst_length": 8
-    },
+    "BURST",
 
-    {
-        "name": "High Bit Errors",
-        "packet_loss_rate": 0.0,
-        "bit_error_rate": 0.005,
-        "burst_error_rate": 0.0,
-        "burst_length": 8
-    },
+    "STORM",
 
-    {
-        "name": "Burst Errors",
-        "packet_loss_rate": 0.0,
-        "bit_error_rate": 0.0,
-        "burst_error_rate": 0.20,
-        "burst_length": 8
-    }
+    "SPACE_WEATHER"
 
 ]
 
@@ -77,32 +50,38 @@ def initialize_csv():
         exist_ok=True
     )
 
-    if not os.path.exists(CSV_FILE):
+    with open(
+        CSV_FILE,
+        "w",
+        newline=""
+    ) as file:
 
-        with open(
-            CSV_FILE,
-            "w",
-            newline=""
-        ) as file:
+        writer = csv.writer(file)
 
-            writer = csv.writer(file)
+        writer.writerow([
 
-            writer.writerow([
-                "Experiment",
-                "Packet Loss Rate",
-                "Bit Error Rate",
-                "Burst Error Rate",
-                "Burst Length",
-                "Packets Sent",
-                "Packets Received",
-                "Packets Lost",
-                "CRC Failures",
-                "Status",
-                "Transmission Time (s)"
-            ])
+            "Profile",
+
+            "Trials",
+
+            "Average CRC",
+
+            "Minimum CRC",
+
+            "Maximum CRC",
+
+            "CRC Std Dev",
+
+            "Average Time (s)",
+
+            "Average Packets Lost",
+
+            "Success Rate (%)"
+
+        ])
 
 
-def append_result(name, report):
+def append_statistics(profile, stats):
 
     with open(
         CSV_FILE,
@@ -114,29 +93,37 @@ def append_result(name, report):
 
         writer.writerow([
 
-            name,
+            profile,
 
-            report["packet_loss_rate"],
-
-            report["bit_error_rate"],
-
-            report["burst_error_rate"],
-
-            report["burst_length"],
-
-            report["packets_sent"],
-
-            report["packets_received"],
-
-            report["packets_lost"],
-
-            report["crc_failures"],
-
-            report["status"],
+            stats["runs"],
 
             round(
-                report["transmission_time"],
+                stats["average_crc"],
+                2
+            ),
+
+            stats["minimum_crc"],
+
+            stats["maximum_crc"],
+
+            round(
+                stats["std_crc"],
+                2
+            ),
+
+            round(
+                stats["average_time"],
                 6
+            ),
+
+            round(
+                stats["average_packets_lost"],
+                2
+            ),
+
+            round(
+                stats["success_rate"],
+                2
             )
 
         ])
@@ -146,52 +133,78 @@ def main():
 
     initialize_csv()
 
-    total = len(EXPERIMENTS)
+    total_profiles = len(EXPERIMENTS)
 
     print("=" * 60)
-    print("SatLink-T Experiment Runner")
+    print("SatLink-T Statistical Experiment Runner")
     print("=" * 60)
 
-    for i, experiment in enumerate(
+    for profile_number, profile in enumerate(
         EXPERIMENTS,
         start=1
     ):
 
-        print(f"\nRunning Experiment {i}/{total}")
-        print(f"Profile : {experiment['name']}")
+        print("\n" + "=" * 60)
+        print(
+            f"Profile {profile_number}/{total_profiles}"
+        )
+        print(profile)
+        print("=" * 60)
 
-        report = run_simulation(
+        results = []
 
-            packet_loss_rate=experiment[
-                "packet_loss_rate"
-            ],
+        for trial in range(
+            1,
+            TRIALS + 1
+        ):
 
-            bit_error_rate=experiment[
-                "bit_error_rate"
-            ],
+            print(
+                f"\nTrial {trial}/{TRIALS}"
+            )
 
-            burst_error_rate=experiment[
-                "burst_error_rate"
-            ],
+            report = run_simulation(
+                profile=profile
+            )
 
-            burst_length=experiment[
-                "burst_length"
-            ]
+            results.append(report)
 
+        stats = calculate_statistics(
+            results
         )
 
-        append_result(
-            experiment["name"],
-            report
+        append_statistics(
+            profile,
+            stats
+        )
+
+        print("\nSummary")
+
+        print(
+            f"Average CRC      : {stats['average_crc']:.2f}"
         )
 
         print(
-            f"Completed : {experiment['name']}"
+            f"Minimum CRC      : {stats['minimum_crc']}"
+        )
+
+        print(
+            f"Maximum CRC      : {stats['maximum_crc']}"
+        )
+
+        print(
+            f"CRC Std Dev      : {stats['std_crc']:.2f}"
+        )
+
+        print(
+            f"Success Rate     : {stats['success_rate']:.2f}%"
         )
 
     print("\n" + "=" * 60)
-    print("All experiments completed.")
-    print(f"Summary saved to:\n{CSV_FILE}")
+
+    print("All Statistical Experiments Complete")
+
+    print(f"\nResults saved to:\n{CSV_FILE}")
+
     print("=" * 60)
 
 
